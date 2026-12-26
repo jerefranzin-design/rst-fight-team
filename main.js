@@ -26,31 +26,10 @@ if(!i){const a=l.find(a=>m>=a.m&&m<a.m+60);if(a){marca(k,a);return por("Em aula 
 const a=l.find(a=>i||a.m>m);if(a){marca(k,a);return por(`Próxima aula: ${hm(a.m)}`,i?i==1?"Amanhã, "+DIA[k]:naO(k)[0].toUpperCase()+naO(k).slice(1):"Hoje, "+DIA[k])}}}
 situacao();setInterval(situacao,30000);
 
-/* o treinador puxa, a pessoa repete: a sequência começa com 2 golpes e cresce até 8 */
-const G=["Canela no alto","Punho direito","Cotovelo direito","Joelho direito","Canela embaixo","Joelho esquerdo","Cotovelo esquerdo","Punho esquerdo"];
-const NRM=[[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7],[1,0],[.7,.7]];
-const L=$$(".lado"),R=$(".ringue"),fala=$("#fala"),vai=$("#vai"),pinos=$$("#pinos li");let seq=[],pos=0,melhor=0,vez=0,rod=0;
-const espera=t=>new Promise(r=>setTimeout(r,t)),diz=t=>fala.textContent=t;
-const placar=()=>{$("#n").textContent=melhor;$("#un").textContent=melhor==1?"golpe":"golpes";pinos.forEach((p,i)=>p.classList.toggle("on",i<melhor));
-link($("#pedido"),melhor?`Olá! Acertei uma sequência de ${melhor} golpes no site da RST Fight Team${melhor==8?" e fechei o octógono":""}. Quero treinar de verdade!`:"Olá! Vi o site da RST Fight Team e quero treinar.")};
-const golpe=(i,c,t)=>{const e=L[i];e.classList.remove("puxa","bate");void e.getBoundingClientRect();e.classList.add(c);clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove(c),t);
-if(!calmo){const[x,y]=NRM[i];e.animate([{transform:"none"},{transform:`translate(${x*24}px,${y*24}px)`,offset:.3},{transform:"none"}],{duration:190,easing:"ease-out"});if(c=="bate")$(".meio").animate([{transform:"none"},{transform:`translate(${x*9}px,${y*9}px)`},{transform:"none"}],{duration:150})}};
-const sorteia=()=>{let i;do i=Math.random()*8|0;while(i==seq.at(-1));return i};
-async function puxa(){const r=++rod;vez=0;pos=0;R.classList.add("vendo");R.classList.remove("fechado");vai.hidden=true;diz("Olhe a sequência");await espera(750);
-for(const i of seq){if(r!=rod)return;golpe(i,"puxa",470);diz(G[i]);await espera(640)}
-if(r!=rod)return;R.classList.remove("vendo");vez=1;diz(`Sua vez: ${seq.length} golpes`)}
-function fecha(t,b){vez=0;rod++;diz(t);vai.textContent=b;setTimeout(()=>vai.hidden=false,350)}
-vai.onclick=()=>{seq=[7,1];puxa()};
-async function bate(i){if(!vez){if(!R.classList.contains("vendo")){golpe(i,"bate",220);if(vai.hidden)return;diz(G[i])}return}
-if(i!=seq[pos]){golpe(i,"bate",160);golpe(seq[pos],"puxa",1100);return fecha(`Era ${G[seq[pos]].toLowerCase()}.`,"De novo")}
-golpe(i,"bate",220);pos++;if(pos<seq.length)return diz(`${pos} de ${seq.length}`);
-melhor=Math.max(melhor,seq.length);placar();vez=0;
-if(seq.length==8){await espera(300);R.classList.add("fechado");return fecha("Octógono fechado!","De novo")}
-diz("Boa! Mais um.");const r=rod;await espera(850);if(r!=rod)return;seq.push(sorteia());puxa()}
-L.forEach((e,i)=>{e.addEventListener("click",()=>bate(i));e.addEventListener("keydown",k=>{if(k.key=="Enter"||k.key==" "){k.preventDefault();if(!k.repeat)bate(i)}})});placar();
-
 /* entradas, barra e fim da abertura */
 $$(".t").forEach(t=>$$("i",t).forEach((w,i)=>w.style.setProperty("--n",i)));
 const ob=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add("v");ob.unobserve(x.target)}}),{rootMargin:"0px 0px -16% 0px"});$$("[data-v]").forEach(e=>ob.observe(e));
 const barra=$(".barra");new IntersectionObserver(([x])=>{barra.classList.toggle("on",!x.isIntersecting);barra.inert=x.isIntersecting},{rootMargin:"-40% 0px 0px 0px"}).observe($(".topo"));
 if(scrollY>innerHeight*.5)raiz.classList.remove("intro");else setTimeout(()=>raiz.classList.remove("intro"),3300);
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
